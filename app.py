@@ -2,16 +2,19 @@ import os
 from flask import Flask, jsonify
 
 app = Flask(__name__)
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 SEATS = [
-    {"id": "A1", "available": True},
-    {"id": "A2", "available": False},
-    {"id": "A3", "available": True},
-    {"id": "B1", "available": True},
-    {"id": "B2", "available": False},
-    {"id": "B3", "available": True},
+    {"id": "A1", "available": True,  "outlet": True},
+    {"id": "A2", "available": False, "outlet": True},
+    {"id": "A3", "available": True,  "outlet": False},
+    {"id": "B1", "available": True,  "outlet": False},
+    {"id": "B2", "available": False, "outlet": True},
+    {"id": "B3", "available": True,  "outlet": True},
 ]
+
+def outlet_on():
+    return os.getenv("FEATURE_OUTLET", "off") == "on"
 
 @app.get("/health")
 def health():
@@ -19,7 +22,13 @@ def health():
 
 @app.get("/seats")
 def seats():
-    free = [{"id": s["id"]} for s in SEATS if s["available"]]
+    free = []
+    for s in SEATS:
+        if s["available"]:
+            item = {"id": s["id"]}
+            if outlet_on():
+                item["outlet"] = s["outlet"]
+            free.append(item)
     return jsonify(version=VERSION, seats=free)
 
 if __name__ == "__main__":
