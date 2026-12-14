@@ -2,7 +2,7 @@ import os
 from flask import Flask, jsonify
 
 app = Flask(__name__)
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 SEATS = [
     {"id": "A1", "available": True,  "outlet": True},
@@ -18,7 +18,7 @@ def outlet_on():
 
 @app.get("/health")
 def health():
-    return jsonify(status="ok", version=VERSION)
+    return jsonify(status="fail", version=VERSION)
 
 @app.get("/seats")
 def seats():
